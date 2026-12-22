@@ -1,0 +1,12 @@
+node_modules/
+.next/
+generated/
+.env*
+!.env.example
+*.log
+.DS_Store
+playwright/.auth/
+test-results/
+playwright-report/
+*.tsbuildinfo
+mock/.env*

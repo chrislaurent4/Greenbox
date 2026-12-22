@@ -1,0 +1,37 @@
+name: greenbox
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: greenbox
+      POSTGRES_DB: greenbox
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup}
+    ports: ["127.0.0.1:5456:5432"]
+    volumes: ["greenbox_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greenbox -d greenbox"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  mock-api:
+    image: node:22-alpine
+    working_dir: /demo
+    volumes: ["./mock:/demo:ro"]
+    command: ["node", "api.mjs"]
+    environment:
+      HOST: 0.0.0.0
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run npm run setup}
+    ports: ["127.0.0.1:4056:4056"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4056/api/products').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+volumes:
+  greenbox_data:
